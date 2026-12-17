@@ -14,7 +14,6 @@ import java.nio.file.Files;
 
 public class HitTintUnitTest {
     public static void main(String[] args) throws Exception {
-        // 1. Color & opacity math
         assertEquals(0x00FF1122, HitTintLogic.clampColor(0xAABB1122 | 0xFF0000), "clampColor strips alpha bits");
         assertEquals(0, HitTintLogic.clampOpacity(-10), "clampOpacity min");
         assertEquals(100, HitTintLogic.clampOpacity(150), "clampOpacity max");
@@ -24,16 +23,13 @@ public class HitTintUnitTest {
         assertEquals(179, HitTintLogic.computeOverlayAlpha(30), "30% opacity => alpha 179");
         assertEquals(102, HitTintLogic.computeOverlayAlpha(60), "60% opacity => alpha 102");
 
-        // 2. ARGB vs ABGR pixel packing
         assertEquals(0x66123456, HitTintLogic.packPixelARGB(0x123456, 0x66), "packPixelARGB");
         assertEquals(0x66563412, HitTintLogic.packPixelABGR(0x123456, 0x66), "packPixelABGR");
 
-        // 3. Overlay coordinate V replacement (preserving U in lower 16 bits)
         int packed = (7 & 0xFFFF) | (3 << 16);
         assertEquals(7, HitTintLogic.replaceOverlayV(packed, HitTintLogic.VANILLA_OVERLAY_V), "replaceOverlayV to 0");
         assertEquals((7 | (3 << 16)), HitTintLogic.replaceOverlayV(packed, HitTintLogic.CUSTOM_OVERLAY_V), "replaceOverlayV to 3");
 
-        // 4. Target filtering
         HitTintConfig cfg = new HitTintConfig();
         cfg.enabled = true;
         cfg.targetMode = HitTintConfig.TargetMode.ALL;
@@ -55,14 +51,12 @@ public class HitTintUnitTest {
         assertEquals(HitTintLogic.VANILLA_OVERLAY_ARGB, HitTintLogic.resolveCustomPixelARGB(cfg), "disabled returns vanilla ARGB");
         assertEquals(HitTintLogic.VANILLA_OVERLAY_ABGR, HitTintLogic.resolveCustomPixelABGR(cfg), "disabled returns vanilla ABGR");
 
-        // 5. Armor ThreadLocal context
         assertEquals(655360, HitTintRenderContext.resolveArmorOverlay(655360), "default armor overlay untouched");
         HitTintRenderContext.setArmorOverlay(0x30000);
         assertEquals(0x30000, HitTintRenderContext.resolveArmorOverlay(655360), "active armor overlay returned");
         HitTintRenderContext.clearArmorOverlay();
         assertEquals(655360, HitTintRenderContext.resolveArmorOverlay(655360), "cleared armor overlay restored");
 
-        // 6. Config persistence & normalization
         File dir = Files.createTempDirectory("hittint-unit-cfg").toFile();
         File cfgFile = new File(dir, "hittint.json");
         Files.writeString(cfgFile.toPath(), "{\"hitColor\":-1,\"opacity\":250,\"targetMode\":\"BAD\"}\n", StandardCharsets.UTF_8);
@@ -74,7 +68,6 @@ public class HitTintUnitTest {
         assertEquals(HitTintConfig.TargetMode.ALL, loaded.getTargetMode(), "fallback targetMode");
         assertTrue(HitTintConfig.getRevision() > revBefore, "load increments revision");
 
-        // 7. Color math (HSV <-> RGB, Hex, Preview ARGB)
         for (int preset : HitTintColorMath.PRESET_COLORS) {
             float[] hsv = new float[3];
             HitTintColorMath.rgbToHsv(preset, hsv);

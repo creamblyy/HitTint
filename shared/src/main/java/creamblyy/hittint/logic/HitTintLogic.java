@@ -25,11 +25,6 @@ public final class HitTintLogic {
         return Math.max(0, Math.min(100, opacity));
     }
 
-    /**
-     * Minecraft's entity overlay shader blends using:
-     * mix(overlay.rgb, base.rgb, overlay.a),
-     * so 100% tint opacity maps to alpha=0 and 0% opacity maps to alpha=255.
-     */
     public static int computeOverlayAlpha(int opacityPercent) {
         int clamped = clampOpacity(opacityPercent);
         return Math.round((100 - clamped) * 255.0F / 100.0F);

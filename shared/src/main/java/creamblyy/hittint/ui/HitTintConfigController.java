@@ -33,7 +33,6 @@ public final class HitTintConfigController {
 
     private final Runnable closeAction;
 
-    // Draft config state (saved only when Done is clicked)
     private boolean draftEnabled;
     private int draftColor;
     private int draftOpacity;
@@ -41,7 +40,6 @@ public final class HitTintConfigController {
     private boolean draftTintSelf;
     private boolean draftTintArmor;
 
-    // Palette modal state
     private boolean paletteOpen;
     private float palHue;
     private float palSat;
@@ -52,7 +50,6 @@ public final class HitTintConfigController {
     private DragTarget dragTarget = DragTarget.NONE;
     private boolean updatingHexProgrammatically;
 
-    // Screen geometry
     private int screenW;
     private int screenH;
     private int listLeft;
@@ -62,7 +59,6 @@ public final class HitTintConfigController {
     private final int swatchW = 36;
     private final int swatchH = 20;
 
-    // Palette geometry
     private int palX;
     private int palY;
     private int svX;
@@ -74,7 +70,6 @@ public final class HitTintConfigController {
     private int presetsX;
     private int presetsY;
 
-    // Widgets
     private Button enabledBtn;
     private Button swatchBtn;
     private Button targetBtn;
@@ -116,14 +111,12 @@ public final class HitTintConfigController {
         this.alphaX = this.palX + 14;
         this.alphaY = this.svY + SV_SIZE + 12;
 
-        // Row 0: Enable HitTint
         this.enabledBtn = Button.builder(this.enabledLabel(), b -> {
             this.draftEnabled = !this.draftEnabled;
             b.setMessage(this.enabledLabel());
         }).bounds(this.listLeft, this.listTop, ROW_WIDTH, ROW_HEIGHT).build();
         addButton.accept(this.enabledBtn);
 
-        // Row 1: Color row (label left, swatch square right)
         int colorRowY = this.listTop + ROW_GAP;
         this.swatchX = this.listLeft + ROW_WIDTH - this.swatchW;
         this.swatchY = colorRowY;
@@ -132,7 +125,6 @@ public final class HitTintConfigController {
             .build();
         addButton.accept(this.swatchBtn);
 
-        // Row 2: Target Mode
         this.targetBtn = Button.builder(this.targetLabel(), b -> {
             this.draftTargetMode = (this.draftTargetMode == HitTintConfig.TargetMode.ALL)
                 ? HitTintConfig.TargetMode.PLAYERS_ONLY
@@ -141,21 +133,18 @@ public final class HitTintConfigController {
         }).bounds(this.listLeft, this.listTop + ROW_GAP * 2, ROW_WIDTH, ROW_HEIGHT).build();
         addButton.accept(this.targetBtn);
 
-        // Row 3: Tint Self
         this.tintSelfBtn = Button.builder(this.tintSelfLabel(), b -> {
             this.draftTintSelf = !this.draftTintSelf;
             b.setMessage(this.tintSelfLabel());
         }).bounds(this.listLeft, this.listTop + ROW_GAP * 3, ROW_WIDTH, ROW_HEIGHT).build();
         addButton.accept(this.tintSelfBtn);
 
-        // Row 4: Tint Armor
         this.tintArmorBtn = Button.builder(this.tintArmorLabel(), b -> {
             this.draftTintArmor = !this.draftTintArmor;
             b.setMessage(this.tintArmorLabel());
         }).bounds(this.listLeft, this.listTop + ROW_GAP * 4, ROW_WIDTH, ROW_HEIGHT).build();
         addButton.accept(this.tintArmorBtn);
 
-        // Bottom buttons
         int bottomY = this.listTop + ROW_GAP * 5 + 8;
         this.resetBtn = Button.builder(Component.translatable("ui.hittint.reset"), b -> this.resetDefaults())
             .bounds(this.listLeft, bottomY, 74, ROW_HEIGHT).build();
@@ -167,7 +156,6 @@ public final class HitTintConfigController {
         addButton.accept(this.doneBtn);
         addButton.accept(this.cancelBtn);
 
-        // Palette controls
         int palBottomY = this.palY + PALETTE_H - 28;
         this.hexBox = new EditBox(font, this.palX + 14, palBottomY, 68, 20, Component.literal("#RRGGBB"));
         this.hexBox.setMaxLength(7);
@@ -192,7 +180,6 @@ public final class HitTintConfigController {
         if (!this.paletteOpen) {
             return;
         }
-        // Panel background + crisp border (drawn before super.render widgets)
         surface.fill(this.palX, this.palY, this.palX + PALETTE_W, this.palY + PALETTE_H, 0xFF18181C);
         drawOutline(surface, this.palX, this.palY, PALETTE_W, PALETTE_H, 0xFF4A4A54);
 
@@ -203,7 +190,6 @@ public final class HitTintConfigController {
             0xFFFFFFFF
         );
 
-        // 1. SV Square (Hue fixed, S left->right, V top->bottom)
         drawOutline(surface, this.svX - 1, this.svY - 1, SV_SIZE + 2, SV_SIZE + 2, 0xFF3F3F46);
         for (int py = 0; py < SV_SIZE; py += STEP_PX) {
             float v = 1.0F - (py + 0.5F) / SV_SIZE;
@@ -218,7 +204,6 @@ public final class HitTintConfigController {
         drawOutline(surface, curSvX - 3, curSvY - 3, 7, 7, 0xFF000000);
         drawOutline(surface, curSvX - 2, curSvY - 2, 5, 5, 0xFFFFFFFF);
 
-        // 2. Vertical Hue bar
         drawOutline(surface, this.hueX - 1, this.hueY - 1, HUE_W + 2, SV_SIZE + 2, 0xFF3F3F46);
         for (int py = 0; py < SV_SIZE; py += STEP_PX) {
             float h = (py + 0.5F) / SV_SIZE;
@@ -229,7 +214,6 @@ public final class HitTintConfigController {
         surface.fill(this.hueX - 2, curHueY - 1, this.hueX + HUE_W + 2, curHueY + 2, 0xFFFFFFFF);
         surface.fill(this.hueX - 1, curHueY, this.hueX + HUE_W + 1, curHueY + 1, 0xFF000000);
 
-        // 3. Before / After preview box (top-right inside palette)
         int previewW = 50;
         int previewH = 26;
         int previewX = this.presetsX;
@@ -242,7 +226,6 @@ public final class HitTintConfigController {
         surface.fill(previewX + previewW / 2, previewY, previewX + previewW, previewY + previewH,
             HitTintColorMath.toGuiPreviewColor(curRgb, this.palAlphaPercent));
 
-        // 4. Quick preset swatches (2 columns next to hue bar)
         for (int i = 0; i < HitTintColorMath.PRESET_COLORS.length; i++) {
             int col = i % 2;
             int row = i / 2;
@@ -255,7 +238,6 @@ public final class HitTintConfigController {
             surface.fill(sx + 1, sy + 1, sx + sw - 1, sy + sh - 1, 0xFF000000 | HitTintColorMath.PRESET_COLORS[i]);
         }
 
-        // 5. Horizontal Alpha / Opacity bar
         drawOutline(surface, this.alphaX - 1, this.alphaY - 1, ALPHA_W + 2, ALPHA_H + 2, 0xFF3F3F46);
         drawCheckerboard(surface, this.alphaX, this.alphaY, ALPHA_W, ALPHA_H, 4);
         for (int px = 0; px < ALPHA_W; px += STEP_PX) {
@@ -267,7 +249,6 @@ public final class HitTintConfigController {
         surface.fill(curAlphaX - 1, this.alphaY - 2, curAlphaX + 2, this.alphaY + ALPHA_H + 2, 0xFFFFFFFF);
         surface.fill(curAlphaX, this.alphaY - 1, curAlphaX + 1, this.alphaY + ALPHA_H + 1, 0xFF000000);
 
-        // Opacity % text right under alpha bar
         surface.drawText(
             Component.translatable("ui.hittint.opacity_value", this.palAlphaPercent),
             this.alphaX,
@@ -287,7 +268,6 @@ public final class HitTintConfigController {
             0xFFFFFFFF
         );
 
-        // Color row label & current hex/opacity info
         int rowY = this.listTop + ROW_GAP;
         surface.drawText(
             Component.translatable("text.autoconfig.hittint.option.hitColor"),
@@ -303,7 +283,6 @@ public final class HitTintConfigController {
             0xFFA0A0A0
         );
 
-        // Draw swatch preview over the swatch button
         boolean hoverSwatch = mouseX >= this.swatchX && mouseX < this.swatchX + this.swatchW
             && mouseY >= this.swatchY && mouseY < this.swatchY + this.swatchH;
         drawOutline(surface, this.swatchX, this.swatchY, this.swatchW, this.swatchH, hoverSwatch ? 0xFFFFFFFF : 0xFF8A8A8A);
@@ -341,7 +320,6 @@ public final class HitTintConfigController {
                 return true;
             }
         }
-        // Close palette if clicked completely outside panel
         if (!inRect(mouseX, mouseY, this.palX, this.palY, PALETTE_W, PALETTE_H)) {
             this.closePalette();
             return true;
