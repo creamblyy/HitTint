@@ -19,6 +19,8 @@
 
 changes the hit flash color and opacity on entities and players instead of the vanilla bright red. comes with a built-in hsv color picker (sv square, hue bar, opacity slider on checkerboard, before/after preview, 7 presets, and `#RRGGBB` input), plus toggles for all entities vs players only, tinting yourself, and tinting armor.
 
+<img src="assets/demo.gif" alt="HitTint demo" width="100%">
+
 > **zero dependencies** - works 100% client side on **Fabric**, **Quilt**, and **NeoForge**. no Fabric API or Cloth Config needed, the settings screen and color palette are built right into the mod.
 
 ## supported versions

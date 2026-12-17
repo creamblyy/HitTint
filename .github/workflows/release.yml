@@ -37,7 +37,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "9.9.4" }
       - working-directory: project-fabric
-        run: gradle check build -Pmc=${{ matrix.mc }} --no-daemon
+        run: |
+          for attempt in 1 2 3; do
+            gradle check build -Pmc=${{ matrix.mc }} --no-daemon && exit 0
+            sleep $((attempt * 15))
+          done
+          exit 1
       - run: python3 scripts/verify_jars.py project-fabric/build/libs
       - uses: actions/upload-artifact@v4
         with:
@@ -54,7 +59,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "9.9.4" }
       - working-directory: project-26
-        run: gradle build -Pmc=26.2 --no-daemon
+        run: |
+          for attempt in 1 2 3; do
+            gradle build -Pmc=26.2 --no-daemon && exit 0
+            sleep $((attempt * 15))
+          done
+          exit 1
       - run: python3 scripts/verify_jars.py project-26/build/libs
       - uses: actions/upload-artifact@v4
         with:
@@ -79,7 +89,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "9.9.4" }
       - working-directory: project-neoforge
-        run: gradle build -Pmc=${{ matrix.mc }} --no-daemon
+        run: |
+          for attempt in 1 2 3; do
+            gradle build -Pmc=${{ matrix.mc }} --no-daemon && exit 0
+            sleep $((attempt * 15))
+          done
+          exit 1
       - run: python3 scripts/verify_jars.py project-neoforge/build/libs
       - uses: actions/upload-artifact@v4
         with:
@@ -120,11 +135,15 @@ jobs:
             --generate-notes || \
           gh release upload "${{ steps.ver.outputs.tag }}" dist/HitTint-*.jar --clobber
       - name: Publish to Modrinth
-        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.publish_modrinth) && secrets.MODRINTH_PROJECT_ID != '' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_modrinth }}
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           MODRINTH_PROJECT_ID: ${{ secrets.MODRINTH_PROJECT_ID }}
         run: |
+          if [ -z "${MODRINTH_TOKEN:-}" ] || [ -z "${MODRINTH_PROJECT_ID:-}" ]; then
+            echo "Skipping Modrinth upload (MODRINTH_TOKEN or MODRINTH_PROJECT_ID not set)."
+            exit 0
+          fi
           python3 scripts/publish_modrinth.py \
             --dir dist \
             --version "${{ steps.ver.outputs.version }}" \

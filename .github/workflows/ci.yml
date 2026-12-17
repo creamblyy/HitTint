@@ -9,6 +9,7 @@ jobs:
   build-and-verify:
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         include:
           - name: Fabric 1.21.1
@@ -68,7 +69,13 @@ jobs:
 
       - name: Build JAR
         working-directory: ${{ matrix.dir }}
-        run: gradle build -Pmc=${{ matrix.mc }} --no-daemon
+        run: |
+          for attempt in 1 2 3; do
+            gradle build -Pmc=${{ matrix.mc }} --no-daemon && exit 0
+            echo "Gradle build failed (attempt $attempt), retrying in $((attempt * 15))s..."
+            sleep $((attempt * 15))
+          done
+          exit 1
 
       - name: Run Unit Tests
         if: matrix.dir == 'project-fabric'
