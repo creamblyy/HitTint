@@ -1,0 +1,21 @@
+{
+  "text.autoconfig.hittint.title": "HitTint-Einstellungen",
+  "text.autoconfig.hittint.option.enabled": "HitTint aktivieren",
+  "text.autoconfig.hittint.option.enabled.@Tooltip": "Ersetzt das rote Trefferleuchten durch eine eigene Farbe",
+  "text.autoconfig.hittint.option.hitColor": "Trefferfarbe",
+  "text.autoconfig.hittint.option.hitColor.@Tooltip": "Farbe des Schadensleuchtens bei Treffern",
+  "text.autoconfig.hittint.option.opacity": "Deckkraft (%)",
+  "text.autoconfig.hittint.option.opacity.@Tooltip": "0% schaltet das Leuchten aus, 30% entspricht Vanilla, 100% volle Farbe",
+  "text.autoconfig.hittint.option.targetMode": "Ziele",
+  "text.autoconfig.hittint.option.targetMode.@Tooltip": "Eigene Trefferfarbe auf alle Kreaturen oder nur Spieler anwenden",
+  "text.autoconfig.hittint.option.targetMode.all": "Alle Kreaturen",
+  "text.autoconfig.hittint.option.targetMode.players_only": "Nur Spieler",
+  "text.autoconfig.hittint.option.tintSelf": "Selbst einfärben",
+  "text.autoconfig.hittint.option.tintSelf.@Tooltip": "Eigene Trefferfarbe auch auf das eigene Spielermodell anwenden",
+  "text.autoconfig.hittint.option.tintArmor": "Rüstung einfärben",
+  "text.autoconfig.hittint.option.tintArmor.@Tooltip": "Getragene Rüstung bei Schaden ebenfalls einfärben",
+  "ui.hittint.reset": "Zurücksetzen",
+  "ui.hittint.apply": "Übernehmen",
+  "ui.hittint.palette_title": "Farbe & Deckkraft",
+  "ui.hittint.opacity_value": "Deckkraft: %s%%"
+}

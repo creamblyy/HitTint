@@ -1,0 +1,21 @@
+{
+  "text.autoconfig.hittint.title": "Настройки HitTint",
+  "text.autoconfig.hittint.option.enabled": "Включить HitTint",
+  "text.autoconfig.hittint.option.enabled.@Tooltip": "Заменяет стандартную красную вспышку при ударе на ваш цвет",
+  "text.autoconfig.hittint.option.hitColor": "Цвет хита",
+  "text.autoconfig.hittint.option.hitColor.@Tooltip": "Цвет вспышки при получении урона",
+  "text.autoconfig.hittint.option.opacity": "Яркость вспышки (%)",
+  "text.autoconfig.hittint.option.opacity.@Tooltip": "0% убирает вспышку, 30% как в ванили, 100% сплошная заливка цветом",
+  "text.autoconfig.hittint.option.targetMode": "Цели",
+  "text.autoconfig.hittint.option.targetMode.@Tooltip": "Применять кастомный цвет ко всем сущностям или только к игрокам",
+  "text.autoconfig.hittint.option.targetMode.all": "Все сущности",
+  "text.autoconfig.hittint.option.targetMode.players_only": "Только игроки",
+  "text.autoconfig.hittint.option.tintSelf": "Окрашивать себя",
+  "text.autoconfig.hittint.option.tintSelf.@Tooltip": "Применять кастомный цвет хита и к вашей модели игрока",
+  "text.autoconfig.hittint.option.tintArmor": "Окрашивать броню",
+  "text.autoconfig.hittint.option.tintArmor.@Tooltip": "Также окрашивать надетую броню при получении урона",
+  "ui.hittint.reset": "Сброс",
+  "ui.hittint.apply": "Применить",
+  "ui.hittint.palette_title": "Цвет и прозрачность",
+  "ui.hittint.opacity_value": "Прозрачность: %s%%"
+}

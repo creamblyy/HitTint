@@ -1,0 +1,21 @@
+# Build outputs
+build/
+.gradle/
+releases/
+dist/
+*.jar
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS / Python
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

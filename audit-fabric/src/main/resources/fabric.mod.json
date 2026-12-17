@@ -1,0 +1,12 @@
+{
+    "schemaVersion": 1,
+    "id": "hittint_audit",
+    "version": "1.0.0",
+    "name": "HitTint Audit",
+    "environment": "*",
+    "entrypoints": {
+        "preLaunch": [
+            "creamblyy.hittint.audit.MixinAuditRunner"
+        ]
+    }
+}

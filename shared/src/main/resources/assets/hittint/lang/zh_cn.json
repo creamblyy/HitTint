@@ -1,0 +1,21 @@
+{
+  "text.autoconfig.hittint.title": "HitTint 设置",
+  "text.autoconfig.hittint.option.enabled": "启用 HitTint",
+  "text.autoconfig.hittint.option.enabled.@Tooltip": "将默认的红色受击闪烁替换为自定义颜色",
+  "text.autoconfig.hittint.option.hitColor": "受击颜色",
+  "text.autoconfig.hittint.option.hitColor.@Tooltip": "实体受伤时高亮闪烁的颜色",
+  "text.autoconfig.hittint.option.opacity": "不透明度 (%)",
+  "text.autoconfig.hittint.option.opacity.@Tooltip": "0% 关闭闪烁，30% 与原版一致，100% 为纯色填充",
+  "text.autoconfig.hittint.option.targetMode": "生效目标",
+  "text.autoconfig.hittint.option.targetMode.@Tooltip": "选择自定义受击颜色作用于所有实体还是仅作用于玩家",
+  "text.autoconfig.hittint.option.targetMode.all": "所有实体",
+  "text.autoconfig.hittint.option.targetMode.players_only": "仅玩家",
+  "text.autoconfig.hittint.option.tintSelf": "作用于自己",
+  "text.autoconfig.hittint.option.tintSelf.@Tooltip": "对自己的玩家模型也应用自定义受击颜色",
+  "text.autoconfig.hittint.option.tintArmor": "染色盔甲",
+  "text.autoconfig.hittint.option.tintArmor.@Tooltip": "实体受伤时同时为穿戴的盔甲染色",
+  "ui.hittint.reset": "重置",
+  "ui.hittint.apply": "应用",
+  "ui.hittint.palette_title": "颜色与不透明度",
+  "ui.hittint.opacity_value": "不透明度: %s%%"
+}

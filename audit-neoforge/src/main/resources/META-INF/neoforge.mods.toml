@@ -1,0 +1,10 @@
+modLoader="javafml"
+loaderVersion="${loader_range}"
+license="LGPL-3.0-or-later"
+
+[[mods]]
+modId="hittint_audit"
+version="1.0.0"
+displayName="HitTint Audit"
+authors="creamblyy"
+description='''Internal Mixin audit runner (never packaged).'''

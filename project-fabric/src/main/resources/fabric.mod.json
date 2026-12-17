@@ -1,0 +1,37 @@
+{
+    "schemaVersion": 1,
+    "id": "hittint",
+    "version": "${version}",
+    "name": "HitTint",
+    "description": "Customizes the hit damage flash color and opacity for entities and players, zero dependencies.",
+    "authors": [
+        "creamblyy"
+    ],
+    "contact": {
+        "homepage": "https://modrinth.com/mod/hit-tint",
+        "sources": "https://github.com/creamblyy/HitTint",
+        "issues": "https://github.com/creamblyy/HitTint/issues"
+    },
+    "license": "LGPL-3.0-or-later",
+    "icon": "assets/hittint/icon.png",
+    "environment": "client",
+    "entrypoints": {
+        "client": [
+            "creamblyy.hittint.fabric.HitTintClient"
+        ],
+        "modmenu": [
+            "creamblyy.hittint.fabric.integration.ModMenuIntegration"
+        ]
+    },
+    "mixins": [
+        "hittint.mixins.json"
+    ],
+    "depends": {
+        "fabricloader": ">=${loader_min}",
+        "minecraft": "${minecraft_range}",
+        "java": ">=21"
+    },
+    "suggests": {
+        "modmenu": ">=${modmenu_min}"
+    }
+}

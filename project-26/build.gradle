@@ -1,0 +1,114 @@
+import groovy.json.JsonOutput
+
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
+}
+
+def mcTarget = project.findProperty('mc') ?: '26.2'
+def targetPropsFile = file("versions/${mcTarget}.properties")
+if (!targetPropsFile.exists()) {
+    throw new GradleException("Unknown target version: ${mcTarget} (missing ${targetPropsFile})")
+}
+
+def targetProps = new Properties()
+targetPropsFile.withInputStream { targetProps.load(it) }
+
+def modVersion = '1.0.0'
+def clientMixins = ['MinecraftMixin', 'OverlayTextureMixin', 'LivingEntityRendererMixin', 'HumanoidArmorLayerMixin', 'EquipmentLayerRendererMixin']
+
+version = "${modVersion}-${targetProps.getProperty('jar_suffix')}"
+group = 'creamblyy.hittint'
+
+base {
+    archivesName = 'HitTint'
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir '../shared/src/main/java'
+            srcDir '../shared/src/compat/overlay-modern/java'
+            srcDir '../shared/src/compat/state-12111/java'
+            srcDir '../shared/src/compat/ui-26/java'
+        }
+        resources {
+            srcDir '../shared/src/main/resources'
+        }
+    }
+    audit {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+        java {
+            srcDir '../audit-fabric/src/main/java'
+        }
+        resources {
+            srcDir '../audit-fabric/src/main/resources'
+        }
+    }
+}
+
+loom {
+    runs {
+        mixinAudit {
+            client()
+            source(sourceSets.audit)
+            vmArgs "-Dhittint.mixinAudit=true", "-Dmixin.debug.verify=true", "-Dmixin.debug.strict=true"
+            runDir "build/run-audit-${mcTarget}"
+            ideConfigGenerated false
+        }
+    }
+}
+
+repositories {
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+    }
+    maven {
+        name = 'Shedaniel'
+        url = 'https://maven.shedaniel.me/'
+    }
+    maven {
+        name = 'Terraformers'
+        url = 'https://maven.terraformersmc.com/'
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${targetProps.getProperty('minecraft_version')}"
+    implementation "net.fabricmc:fabric-loader:${targetProps.getProperty('loader_version')}"
+    compileOnly "maven.modrinth:modmenu:${targetProps.getProperty('modmenu_version')}"
+}
+
+processResources {
+    def props = [
+        version          : modVersion,
+        minecraft_range  : targetProps.getProperty('minecraft_range'),
+        loader_min       : targetProps.getProperty('loader_min'),
+        cloth_config_min : targetProps.getProperty('cloth_config_min'),
+        modmenu_min      : targetProps.getProperty('modmenu_min'),
+        java_compat      : 'JAVA_25',
+        client_mixins    : JsonOutput.toJson(clientMixins)
+    ]
+    inputs.properties props
+
+    filesMatching(['fabric.mod.json', 'hittint.mixins.json']) {
+        expand props
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+    from('../LICENSE') {
+        rename { "${it}_${base.archivesName.get()}" }
+    }
+}

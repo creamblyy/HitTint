@@ -1,0 +1,136 @@
+import groovy.json.JsonOutput
+
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+def mcTarget = project.findProperty('mc') ?: '26.2'
+def targetPropsFile = file("versions/${mcTarget}.properties")
+if (!targetPropsFile.exists()) {
+    throw new GradleException("Unknown target version: ${mcTarget} (missing ${targetPropsFile})")
+}
+
+def targetProps = new Properties()
+targetPropsFile.withInputStream { targetProps.load(it) }
+
+def modVersion = '1.0.0'
+def javaVer = Integer.parseInt(targetProps.getProperty('java_version'))
+def is1211 = (mcTarget == '1.21.1')
+def overlayCompat = is1211 ? 'overlay-1211' : 'overlay-modern'
+def armorCompat = is1211 ? 'armor-nf-1211' : null
+def stateCompat = is1211 ? null : (mcTarget == '1.21.4' ? 'state-1214' : 'state-12111')
+def uiCompat = mcTarget.startsWith('26.') ? 'ui-26' : (mcTarget == '1.21.11' ? 'ui-12111' : 'ui-1211')
+def clientMixins = is1211
+    ? ['MinecraftMixin', 'OverlayTextureMixin', 'LivingEntityRendererMixin', 'HumanoidArmorLayerMixin']
+    : ['MinecraftMixin', 'OverlayTextureMixin', 'LivingEntityRendererMixin', 'HumanoidArmorLayerMixin', 'EquipmentLayerRendererMixin']
+
+version = "${modVersion}-neoforge-${targetProps.getProperty('jar_suffix')}"
+group = 'creamblyy.hittint'
+
+base {
+    archivesName = 'HitTint'
+}
+
+java {
+    sourceCompatibility = JavaVersion.toVersion(javaVer)
+    targetCompatibility = JavaVersion.toVersion(javaVer)
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir '../shared/src/main/java'
+            srcDir "../shared/src/compat/${overlayCompat}/java"
+            srcDir "../shared/src/compat/${uiCompat}/java"
+            if (armorCompat != null) {
+                srcDir "../shared/src/compat/${armorCompat}/java"
+            }
+            if (stateCompat != null) {
+                srcDir "../shared/src/compat/${stateCompat}/java"
+            }
+        }
+        resources {
+            srcDir '../shared/src/main/resources'
+        }
+    }
+    audit {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+        java {
+            srcDir '../audit-neoforge/src/main/java'
+        }
+        resources {
+            srcDir '../audit-neoforge/src/main/resources'
+        }
+    }
+}
+
+neoForge {
+    version = targetProps.getProperty('neoforge_version')
+    runs {
+        mixinAudit {
+            client()
+            jvmArguments.addAll('-Dhittint.mixinAudit=true', '-Dmixin.debug.verify=true', '-Dmixin.debug.strict=true')
+            gameDirectory = project.file("build/run-audit-${mcTarget}")
+        }
+    }
+    mods {
+        hittint {
+            sourceSet(sourceSets.main)
+        }
+        hittint_audit {
+            sourceSet(sourceSets.audit)
+        }
+    }
+}
+
+repositories {
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+    }
+    maven {
+        name = 'Shedaniel'
+        url = 'https://maven.shedaniel.me/'
+    }
+}
+
+dependencies {
+}
+
+processResources {
+    def props = [
+        version          : modVersion,
+        minecraft_range  : targetProps.getProperty('minecraft_range'),
+        neoforge_range   : targetProps.getProperty('neoforge_range'),
+        loader_range     : targetProps.getProperty('loader_range'),
+        cloth_config_min : targetProps.getProperty('cloth_config_min'),
+        java_compat      : "JAVA_${javaVer}",
+        client_mixins    : JsonOutput.toJson(clientMixins)
+    ]
+    inputs.properties props
+
+    filesMatching(['META-INF/neoforge.mods.toml', 'hittint.mixins.json']) {
+        expand props
+    }
+}
+
+tasks.named('processAuditResources', ProcessResources).configure {
+    def auditProps = [loader_range: targetProps.getProperty('loader_range')]
+    inputs.properties auditProps
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand auditProps
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = javaVer
+    it.options.encoding = 'UTF-8'
+}
+
+jar {
+    from('../LICENSE') {
+        rename { "${it}_${base.archivesName.get()}" }
+    }
+}

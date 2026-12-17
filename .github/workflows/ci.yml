@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Fabric 1.21.1
+            dir: project-fabric
+            mc: "1.21.1"
+            java: "25"
+            gradle: "9.9.4"
+          - name: Fabric 1.21.4
+            dir: project-fabric
+            mc: "1.21.4"
+            java: "25"
+            gradle: "9.9.4"
+          - name: Fabric 1.21.11
+            dir: project-fabric
+            mc: "1.21.11"
+            java: "25"
+            gradle: "9.9.4"
+          - name: Fabric 26.2
+            dir: project-26
+            mc: "26.2"
+            java: "25"
+            gradle: "9.9.4"
+          - name: NeoForge 1.21.1
+            dir: project-neoforge
+            mc: "1.21.1"
+            java: "21"
+            gradle: "9.9.4"
+          - name: NeoForge 1.21.4
+            dir: project-neoforge
+            mc: "1.21.4"
+            java: "21"
+            gradle: "9.9.4"
+          - name: NeoForge 1.21.11
+            dir: project-neoforge
+            mc: "1.21.11"
+            java: "21"
+            gradle: "9.9.4"
+          - name: NeoForge 26.2
+            dir: project-neoforge
+            mc: "26.2"
+            java: "25"
+            gradle: "9.9.4"
+
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ matrix.gradle }}
+
+      - name: Build JAR
+        working-directory: ${{ matrix.dir }}
+        run: gradle build -Pmc=${{ matrix.mc }} --no-daemon
+
+      - name: Run Unit Tests
+        if: matrix.dir == 'project-fabric'
+        working-directory: ${{ matrix.dir }}
+        run: gradle runUnitTest -Pmc=${{ matrix.mc }} --no-daemon
+
+      - name: Verify zero-dependency bytecode & metadata
+        run: python3 scripts/verify_jars.py "${{ matrix.dir }}/build/libs"
+
+      - name: Run Mixin Audit (Fabric headless)
+        if: startsWith(matrix.name, 'Fabric')
+        working-directory: ${{ matrix.dir }}
+        run: gradle runMixinAudit -Pmc=${{ matrix.mc }} -x downloadAssets --no-daemon
+
+      - name: Run Mixin Audit (NeoForge headless Xvfb)
+        if: "!startsWith(matrix.name, 'Fabric')"
+        working-directory: ${{ matrix.dir }}
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libgl1-mesa-dri libxcursor1 libxrandr2 libxxf86vm1 libxi6 libxext6
+          xvfb-run -a -s "-screen 0 640x480x24" gradle runMixinAudit -Pmc=${{ matrix.mc }} --no-daemon

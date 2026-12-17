@@ -1,0 +1,21 @@
+{
+  "text.autoconfig.hittint.title": "HitTint Settings",
+  "text.autoconfig.hittint.option.enabled": "Enable HitTint",
+  "text.autoconfig.hittint.option.enabled.@Tooltip": "Replace the default red damage flash with a custom color",
+  "text.autoconfig.hittint.option.hitColor": "Hit Color",
+  "text.autoconfig.hittint.option.hitColor.@Tooltip": "Color of the damage flash on hit entities",
+  "text.autoconfig.hittint.option.opacity": "Flash Opacity (%)",
+  "text.autoconfig.hittint.option.opacity.@Tooltip": "0% disables the flash; 30% matches vanilla intensity; 100% is solid color",
+  "text.autoconfig.hittint.option.targetMode": "Targets",
+  "text.autoconfig.hittint.option.targetMode.@Tooltip": "Choose whether custom hit color applies to all entities or only players",
+  "text.autoconfig.hittint.option.targetMode.all": "All Entities",
+  "text.autoconfig.hittint.option.targetMode.players_only": "Players Only",
+  "text.autoconfig.hittint.option.tintSelf": "Tint Self",
+  "text.autoconfig.hittint.option.tintSelf.@Tooltip": "Apply the custom hit color to your own player model as well",
+  "text.autoconfig.hittint.option.tintArmor": "Tint Armor",
+  "text.autoconfig.hittint.option.tintArmor.@Tooltip": "Also tint worn armor pieces when an entity takes damage",
+  "ui.hittint.reset": "Reset",
+  "ui.hittint.apply": "Apply",
+  "ui.hittint.palette_title": "Color & Opacity",
+  "ui.hittint.opacity_value": "Opacity: %s%%"
+}

@@ -1,0 +1,10 @@
+{
+    "required": true,
+    "minVersion": "0.8",
+    "package": "creamblyy.hittint.mixin",
+    "compatibilityLevel": "${java_compat}",
+    "client": ${client_mixins},
+    "injectors": {
+        "defaultRequire": 1
+    }
+}

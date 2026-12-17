@@ -1,0 +1,21 @@
+{
+  "text.autoconfig.hittint.title": "Налаштування HitTint",
+  "text.autoconfig.hittint.option.enabled": "Увімкнути HitTint",
+  "text.autoconfig.hittint.option.enabled.@Tooltip": "Замінює стандартний червоний спалах при ударі на ваш колір",
+  "text.autoconfig.hittint.option.hitColor": "Колір хіта",
+  "text.autoconfig.hittint.option.hitColor.@Tooltip": "Колір спалаху при отриманні шкоди",
+  "text.autoconfig.hittint.option.opacity": "Яскравість спалаху (%)",
+  "text.autoconfig.hittint.option.opacity.@Tooltip": "0% вимикає спалах, 30% як у ванілі, 100% суцільний колір",
+  "text.autoconfig.hittint.option.targetMode": "Цілі",
+  "text.autoconfig.hittint.option.targetMode.@Tooltip": "Застосовувати кастомний колір до всіх сутностей або лише до гравців",
+  "text.autoconfig.hittint.option.targetMode.all": "Усі сутності",
+  "text.autoconfig.hittint.option.targetMode.players_only": "Лише гравці",
+  "text.autoconfig.hittint.option.tintSelf": "Забарвлювати себе",
+  "text.autoconfig.hittint.option.tintSelf.@Tooltip": "Застосовувати кастомний колір хіта також до вашої моделі гравця",
+  "text.autoconfig.hittint.option.tintArmor": "Забарвлювати броню",
+  "text.autoconfig.hittint.option.tintArmor.@Tooltip": "Також забарвлювати надягнену броню під час отримання шкоди",
+  "ui.hittint.reset": "Скинути",
+  "ui.hittint.apply": "Застосувати",
+  "ui.hittint.palette_title": "Колір і прозорість",
+  "ui.hittint.opacity_value": "Прозорість: %s%%"
+}

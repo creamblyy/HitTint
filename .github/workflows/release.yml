@@ -1,0 +1,132 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 1.0.0)"
+        required: true
+        type: string
+      publish_modrinth:
+        description: "Upload to Modrinth (requires MODRINTH_TOKEN and MODRINTH_PROJECT_ID)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-fabric-1-21:
+    name: Fabric ${{ matrix.mc }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: "1.21.1", java: "25" }
+          - { mc: "1.21.4", java: "25" }
+          - { mc: "1.21.11", java: "25" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "${{ matrix.java }}" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "9.9.4" }
+      - working-directory: project-fabric
+        run: gradle check build -Pmc=${{ matrix.mc }} --no-daemon
+      - run: python3 scripts/verify_jars.py project-fabric/build/libs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fabric-${{ matrix.mc }}
+          path: project-fabric/build/libs/HitTint-*.jar
+
+  build-fabric-26:
+    name: Fabric 26.2
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "25" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "9.9.4" }
+      - working-directory: project-26
+        run: gradle build -Pmc=26.2 --no-daemon
+      - run: python3 scripts/verify_jars.py project-26/build/libs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fabric-26.2
+          path: project-26/build/libs/HitTint-*.jar
+
+  build-neoforge:
+    name: NeoForge ${{ matrix.mc }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: "1.21.1", java: "21" }
+          - { mc: "1.21.4", java: "21" }
+          - { mc: "1.21.11", java: "21" }
+          - { mc: "26.2", java: "25" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "${{ matrix.java }}" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "9.9.4" }
+      - working-directory: project-neoforge
+        run: gradle build -Pmc=${{ matrix.mc }} --no-daemon
+      - run: python3 scripts/verify_jars.py project-neoforge/build/libs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neoforge-${{ matrix.mc }}
+          path: project-neoforge/build/libs/HitTint-*.jar
+
+  publish:
+    name: Verify & Publish Release
+    needs: [build-fabric-1-21, build-fabric-26, build-neoforge]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Final verification on all release JARs
+        run: python3 scripts/verify_jars.py dist
+      - name: Resolve release version
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+            echo "tag=v${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+            echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.ver.outputs.tag }}" dist/HitTint-*.jar \
+            --title "HitTint ${{ steps.ver.outputs.version }}" \
+            --generate-notes || \
+          gh release upload "${{ steps.ver.outputs.tag }}" dist/HitTint-*.jar --clobber
+      - name: Publish to Modrinth
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.publish_modrinth) && secrets.MODRINTH_PROJECT_ID != '' }}
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: ${{ secrets.MODRINTH_PROJECT_ID }}
+        run: |
+          python3 scripts/publish_modrinth.py \
+            --dir dist \
+            --version "${{ steps.ver.outputs.version }}" \
+            --project-id "$MODRINTH_PROJECT_ID" \
+            --changelog "Release ${{ steps.ver.outputs.version }}"

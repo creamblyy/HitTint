@@ -1,0 +1,143 @@
+import groovy.json.JsonOutput
+
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.20.2'
+}
+
+def mcTarget = project.findProperty('mc') ?: '1.21.11'
+def targetPropsFile = file("versions/${mcTarget}.properties")
+if (!targetPropsFile.exists()) {
+    throw new GradleException("Unknown target version: ${mcTarget} (missing ${targetPropsFile})")
+}
+
+def targetProps = new Properties()
+targetPropsFile.withInputStream { targetProps.load(it) }
+
+def modVersion = '1.0.0'
+def is1211 = (mcTarget == '1.21.1')
+def overlayCompat = is1211 ? 'overlay-1211' : 'overlay-modern'
+def armorCompat = is1211 ? 'armor-fabric-1211' : null
+def stateCompat = is1211 ? null : (mcTarget == '1.21.4' ? 'state-1214' : 'state-12111')
+def uiCompat = (mcTarget == '1.21.11') ? 'ui-12111' : 'ui-1211'
+def clientMixins = is1211
+    ? ['MinecraftMixin', 'OverlayTextureMixin', 'LivingEntityRendererMixin', 'HumanoidArmorLayerMixin']
+    : ['MinecraftMixin', 'OverlayTextureMixin', 'LivingEntityRendererMixin', 'HumanoidArmorLayerMixin', 'EquipmentLayerRendererMixin']
+
+version = "${modVersion}-${targetProps.getProperty('jar_suffix')}"
+group = 'creamblyy.hittint'
+
+base {
+    archivesName = 'HitTint'
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir '../shared/src/main/java'
+            srcDir "../shared/src/compat/${overlayCompat}/java"
+            srcDir "../shared/src/compat/${uiCompat}/java"
+            if (armorCompat != null) {
+                srcDir "../shared/src/compat/${armorCompat}/java"
+            }
+            if (stateCompat != null) {
+                srcDir "../shared/src/compat/${stateCompat}/java"
+            }
+        }
+        resources {
+            srcDir '../shared/src/main/resources'
+        }
+    }
+    audit {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+        java {
+            srcDir '../audit-fabric/src/main/java'
+        }
+        resources {
+            srcDir '../audit-fabric/src/main/resources'
+        }
+    }
+    test {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+        java {
+            srcDir '../shared/src/test/java'
+        }
+    }
+}
+
+loom {
+    runs {
+        mixinAudit {
+            client()
+            source(sourceSets.audit)
+            vmArgs "-Dhittint.mixinAudit=true", "-Dmixin.debug.verify=true", "-Dmixin.debug.strict=true"
+            runDir "build/run-audit-${mcTarget}"
+            ideConfigGenerated false
+        }
+    }
+}
+
+repositories {
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+    }
+    maven {
+        name = 'Shedaniel'
+        url = 'https://maven.shedaniel.me/'
+    }
+    maven {
+        name = 'Terraformers'
+        url = 'https://maven.terraformersmc.com/'
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${targetProps.getProperty('minecraft_version')}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${targetProps.getProperty('loader_version')}"
+    modCompileOnly "maven.modrinth:modmenu:${targetProps.getProperty('modmenu_version')}"
+}
+
+processResources {
+    def props = [
+        version          : modVersion,
+        minecraft_range  : targetProps.getProperty('minecraft_range'),
+        loader_min       : targetProps.getProperty('loader_min'),
+        cloth_config_min : targetProps.getProperty('cloth_config_min'),
+        modmenu_min      : targetProps.getProperty('modmenu_min'),
+        java_compat      : 'JAVA_21',
+        client_mixins    : JsonOutput.toJson(clientMixins)
+    ]
+    inputs.properties props
+
+    filesMatching(['fabric.mod.json', 'hittint.mixins.json']) {
+        expand props
+    }
+}
+
+tasks.register('runUnitTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'creamblyy.hittint.HitTintUnitTest'
+}
+
+test.enabled = false
+check.dependsOn runUnitTest
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+    from('../LICENSE') {
+        rename { "${it}_${base.archivesName.get()}" }
+    }
+}

@@ -1,0 +1,21 @@
+{
+  "text.autoconfig.hittint.title": "Ajustes de HitTint",
+  "text.autoconfig.hittint.option.enabled": "Activar HitTint",
+  "text.autoconfig.hittint.option.enabled.@Tooltip": "Reemplaza el destello rojo de daño por un color personalizado",
+  "text.autoconfig.hittint.option.hitColor": "Color de golpe",
+  "text.autoconfig.hittint.option.hitColor.@Tooltip": "Color del destello al recibir daño",
+  "text.autoconfig.hittint.option.opacity": "Opacidad (%)",
+  "text.autoconfig.hittint.option.opacity.@Tooltip": "0% desactiva el destello, 30% es igual que vanilla y 100% color sólido",
+  "text.autoconfig.hittint.option.targetMode": "Objetivos",
+  "text.autoconfig.hittint.option.targetMode.@Tooltip": "Aplicar el color personalizado a todas las entidades o solo a jugadores",
+  "text.autoconfig.hittint.option.targetMode.all": "Todas las entidades",
+  "text.autoconfig.hittint.option.targetMode.players_only": "Solo jugadores",
+  "text.autoconfig.hittint.option.tintSelf": "Aplicar a uno mismo",
+  "text.autoconfig.hittint.option.tintSelf.@Tooltip": "Aplicar también el color personalizado a tu propio modelo",
+  "text.autoconfig.hittint.option.tintArmor": "Teñir armadura",
+  "text.autoconfig.hittint.option.tintArmor.@Tooltip": "Teñir también la armadura equipada al recibir daño",
+  "ui.hittint.reset": "Restablecer",
+  "ui.hittint.apply": "Aplicar",
+  "ui.hittint.palette_title": "Color y opacidad",
+  "ui.hittint.opacity_value": "Opacidad: %s%%"
+}
